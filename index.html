@@ -1542,6 +1542,11 @@ async function loadSocialPosts(){
   <button onclick="sharePost('${post.id}')">
     📤 Share
   </button>
+  ${window.currentUser && post.userId === window.currentUser.uid ? `
+  <button onclick="deletePost('${post.id}')">
+    🗑️ Delete
+  </button>
+` : ""}
 
 </div>
 
