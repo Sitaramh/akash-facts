@@ -1568,6 +1568,49 @@ async function loadSocialPosts(){
   }
 
 }
+  /* DELETE SOCIAL POST */
+
+window.deletePost = async function(postId) {
+
+  if (!window.currentUser) {
+    alert("🔐 पहले Google Login करें!");
+    return;
+  }
+
+  if (!confirm("क्या आप अपनी यह Post Delete करना चाहते हैं?")) {
+    return;
+  }
+
+  try {
+
+    const postRef = doc(db, "facts", postId);
+    const postSnap = await getDoc(postRef);
+
+    if (!postSnap.exists()) {
+      alert("Post नहीं मिली!");
+      return;
+    }
+
+    if (postSnap.data().userId !== window.currentUser.uid) {
+      alert("❌ आप किसी दूसरे की Post Delete नहीं कर सकते!");
+      return;
+    }
+
+    await deleteDoc(postRef);
+
+    alert("✅ आपकी Post Delete हो गई!");
+
+    await loadSocialPosts();
+    await loadMyFacts();
+
+  } catch (error) {
+
+    console.error(error);
+    alert("❌ Post Delete नहीं हुई: " + error.message);
+
+  }
+
+};
 
 
 /* SMART LIKE POST */
