@@ -1528,6 +1528,27 @@ async function loadSocialPosts(){
           <p>
   ${escapeHtml(post.text || "")}
 </p>
+<div class="post-comments">
+
+  <h4>💬 Comments (${comments.length})</h4>
+
+  ${comments.map(comment => `
+    <p>
+      <b>${escapeHtml(comment.userName || "User")}:</b>
+      ${escapeHtml(comment.text || "")}
+    </p>
+  `).join("")}
+
+  <textarea
+    id="comment-${post.id}"
+    placeholder="अपना Comment लिखें..."
+  ></textarea>
+
+  <button onclick="addComment('${post.id}')">
+    💬 Post Comment
+  </button>
+
+</div>
 
 <div class="post-actions">
 
@@ -1613,6 +1634,46 @@ window.deletePost = async function(postId) {
     console.error(error);
     alert("❌ Post Delete नहीं हुई: " + error.message);
 
+  }
+
+};
+  /* ADD COMMENT */
+
+window.addComment = async function(postId) {
+
+  if (!window.currentUser) {
+    alert("🔐 पहले Google Login करें!");
+    return;
+  }
+
+  const input = document.getElementById("comment-" + postId);
+  const text = input.value.trim();
+
+  if (!text) {
+    alert("पहले Comment लिखें!");
+    return;
+  }
+
+  try {
+
+    const postRef = doc(db, "facts", postId);
+
+    await updateDoc(postRef, {
+      comments: arrayUnion({
+        userId: window.currentUser.uid,
+        userName: window.currentUser.displayName || "User",
+        text: text,
+        createdAt: Date.now()
+      })
+    });
+
+    alert("✅ Comment पोस्ट हो गया!");
+
+    await loadSocialPosts();
+
+  } catch(error) {
+    console.error(error);
+    alert("❌ Comment सेव नहीं हुआ: " + error.message);
   }
 
 };
